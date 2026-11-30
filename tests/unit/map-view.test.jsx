@@ -65,12 +65,12 @@ vi.mock('react-leaflet', () => ({
 }))
 
 const sites = [
-  { siteId: 'S1', propertyName: 'Boulder Creek Estates OS', latitude: 40.1672, longitude: -105.1019, occupiedTunnelCount: 5, tunnelCount: 50 },
-  { siteId: 'S2', propertyName: 'St. Vrain Greenway', latitude: 40.17, longitude: -105.1, occupiedTunnelCount: 2, tunnelCount: 4 },
-  { siteId: 'S3', propertyName: 'Rogers Grove OS', latitude: 40.165, longitude: -105.105, occupiedTunnelCount: 0, tunnelCount: 10 },
-  { siteId: 'S4', propertyName: 'Sherwood OS', latitude: 40.2, longitude: -105.09, occupiedTunnelCount: 8, tunnelCount: 80 },
-  { siteId: 'S5', propertyName: 'Sandstone Ranch', latitude: 40.15, longitude: -105.12, occupiedTunnelCount: 1, tunnelCount: 10 },
-  { siteId: 'S6', propertyName: 'Bee Hotel 2', latitude: 40.1681, longitude: -105.1011, occupiedTunnelCount: 3, tunnelCount: 6 },
+  { siteId: 'S1', propertyName: 'Boulder Creek Estates OS', latitude: 40.1672, longitude: -105.1019, occupiedTunnelCount: 5, availableTunnelCount: 50 },
+  { siteId: 'S2', propertyName: 'St. Vrain Greenway', latitude: 40.17, longitude: -105.1, occupiedTunnelCount: 2, availableTunnelCount: 4 },
+  { siteId: 'S3', propertyName: 'Rogers Grove OS', latitude: 40.165, longitude: -105.105, occupiedTunnelCount: 0, availableTunnelCount: 10 },
+  { siteId: 'S4', propertyName: 'Sherwood OS', latitude: 40.2, longitude: -105.09, occupiedTunnelCount: 8, availableTunnelCount: 80 },
+  { siteId: 'S5', propertyName: 'Sandstone Ranch', latitude: 40.15, longitude: -105.12, occupiedTunnelCount: 1, availableTunnelCount: 10 },
+  { siteId: 'S6', propertyName: 'Bee Hotel 2', latitude: 40.1681, longitude: -105.1011, occupiedTunnelCount: 3, availableTunnelCount: 6 },
 ]
 
 describe('MapView', () => {
@@ -114,6 +114,15 @@ describe('MapView', () => {
     // St. Vrain: 2 of 4 holes (50%) beats Sherwood: 8 of 80 (10%), though Sherwood has more.
     expect(sizeOf(sites[1])).toBeGreaterThan(sizeOf(sites[3]))
     expect(sizeOf(sites[2])).toBeLessThan(sizeOf(sites[0])) // Rogers Grove (0%) < Boulder Creek (10%)
+  })
+
+  it('draws smaller markers after larger ones, so they stay selectable on top', async () => {
+    render(<MapView loadSites={() => Promise.resolve(sites)} />)
+
+    await waitFor(() => expect(screen.getAllByTestId('site-marker')).toHaveLength(6))
+    const sizes = screen.getAllByTestId('site-marker').map((marker) => Number(marker.dataset.size))
+
+    expect(sizes).toEqual([...sizes].sort((a, b) => b - a))
   })
 
   it('renders no marker and no 0,0 placement for a site with null coordinates', async () => {
@@ -178,17 +187,17 @@ describe('MapView', () => {
       <MapView
         loadSites={() =>
           Promise.resolve([
-            { siteId: 'S1', propertyName: 'Big Site (Site 1)', latitude: 40.1, longitude: -105.1, tunnelCount: 477, occupiedTunnelCount: 249 },
-            { siteId: 'S2', propertyName: 'Small Site (Site 2)', latitude: 40.2, longitude: -105.2, tunnelCount: 90, occupiedTunnelCount: 18 },
+            { siteId: 'S1', propertyName: 'Big Site (Site 1)', latitude: 40.1, longitude: -105.1, tunnelCount: 515, occupancyYear: '2026', occupiedTunnelCount: 113, availableTunnelCount: 400 },
+            { siteId: 'S2', propertyName: 'Small Site (Site 2)', latitude: 40.2, longitude: -105.2, tunnelCount: 90, occupancyYear: '2023', occupiedTunnelCount: 18, availableTunnelCount: 90 },
           ])
         }
       />
     )
 
-    expect(await screen.findByText('52% of holes occupied (249 of 477)')).toBeInTheDocument()
-    expect(screen.getByText('20% of holes occupied (18 of 90)')).toBeInTheDocument()
+    expect(await screen.findByText('28% of holes occupied in 2026 (113 of 400)')).toBeInTheDocument()
+    expect(screen.getByText('20% of holes occupied in 2023 (18 of 90)')).toBeInTheDocument()
     expect(screen.getByText('Occupied holes')).toBeInTheDocument()
     expect(screen.getByText('20%')).toBeInTheDocument()
-    expect(screen.getByText('52%')).toBeInTheDocument()
+    expect(screen.getByText('28%')).toBeInTheDocument()
   })
 })

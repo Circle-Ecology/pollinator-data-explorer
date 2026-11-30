@@ -8,7 +8,7 @@ import { dashboardData } from '../fixtures/dashboardData'
 const charts = dashboardConfig.flatMap((tab) => tab.charts)
 
 describe('dashboardConfig - US-29', () => {
-  it('gives every chart a snippet of at most 300 characters', () => {
+  it('gives every chart a snippet of at most SNIPPET_MAX_LENGTH characters', () => {
     for (const chart of charts) {
       expect(chart.snippet.length).toBeGreaterThan(0)
       expect(chart.snippet.length).toBeLessThanOrEqual(SNIPPET_MAX_LENGTH)

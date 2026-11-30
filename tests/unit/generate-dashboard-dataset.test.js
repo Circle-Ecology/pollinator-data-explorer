@@ -352,11 +352,14 @@ describe('US-28 genus profiles', () => {
   })
 
   it('counts plug depth at the last recorded depth, leaves out 2023, and has no availability', () => {
+    // A held two nests and counts once, at its last depth. C's last depth is Hylaeus's,
+    // so Anthidium, which used C earlier that season, has no reading.
+    expect(profiles.Anthidium.panels.plugDepth.nests).toBe(0)
     expect(profiles.Hylaeus.panels.plugDepth).toEqual({
-      nests: 4,
+      nests: 3,
       rows: [
         { level: '1.1 inches', nests: 0 }, { level: '1 inch', nests: 0 }, { level: '1/2 inch', nests: 1 },
-        { level: '1/16 inch', nests: 0 }, { level: 'flush', nests: 2 }, { level: 'protruding', nests: 1 },
+        { level: '1/16 inch', nests: 0 }, { level: 'flush', nests: 1 }, { level: 'protruding', nests: 1 },
       ],
     })
   })
@@ -364,11 +367,12 @@ describe('US-28 genus profiles', () => {
   it('shows nests against the available cavities at each level, with 0 kept for unused levels', () => {
     const { panels } = profiles.Anthidium
     // Anthidium has one nest, in C (S2, N, Log, Cottonwood, 0.125 in), 3rd season in 2025.
-    expect(panels.direction).toEqual({ nests: 1, availableTotal: 6, rows: [
-      { level: 'N', nests: 1, available: 4 }, { level: 'S', nests: 0, available: 2 }] })
-    expect(panels.cwd.rows).toEqual([{ level: 'Log', nests: 1, available: 5 }, { level: 'Snag', nests: 0, available: 1 }])
-    expect(panels.substrate.rows).toEqual([{ level: 'Cottonwood', nests: 1, available: 4 }, { level: 'Pine', nests: 0, available: 2 }])
-    expect(panels.diameter.rows).toEqual([{ level: '0.125', nests: 1, available: 4 }, { level: '0.25', nests: 0, available: 2 }])
+    // Availability counts 2025 only, the one year Anthidium was recorded.
+    expect(panels.direction).toEqual({ nests: 1, availableTotal: 4, rows: [
+      { level: 'N', nests: 1, available: 2 }, { level: 'S', nests: 0, available: 2 }] })
+    expect(panels.cwd.rows).toEqual([{ level: 'Log', nests: 1, available: 3 }, { level: 'Snag', nests: 0, available: 1 }])
+    expect(panels.substrate.rows).toEqual([{ level: 'Cottonwood', nests: 1, available: 2 }, { level: 'Pine', nests: 0, available: 2 }])
+    expect(panels.diameter.rows).toEqual([{ level: '0.125', nests: 1, available: 2 }, { level: '0.25', nests: 0, available: 2 }])
   })
 
   it('counts age in seasons since installation, with the installation year as the 1st season', () => {

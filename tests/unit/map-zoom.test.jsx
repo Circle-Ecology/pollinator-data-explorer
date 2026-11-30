@@ -35,8 +35,8 @@ vi.mock('react-leaflet', () => ({
 }))
 
 const sites = [
-  { siteId: 'S1', propertyName: 'Sherwood OS (Site 5)', latitude: 40.2, longitude: -105.09, tunnelCount: 10, occupiedTunnelCount: 5 },
-  { siteId: 'S2', propertyName: 'Rogers Grove OS (Site 6)', latitude: 40.15, longitude: -105.12, tunnelCount: 10, occupiedTunnelCount: 2 },
+  { siteId: 'S1', propertyName: 'Sherwood OS (Site 5)', latitude: 40.2, longitude: -105.09, availableTunnelCount: 10, occupiedTunnelCount: 5 },
+  { siteId: 'S2', propertyName: 'Rogers Grove OS (Site 6)', latitude: 40.15, longitude: -105.12, availableTunnelCount: 10, occupiedTunnelCount: 2 },
 ]
 const loadSites = () => Promise.resolve(sites)
 const DEFAULT_BOUNDS = [[40.15, -105.12], [40.2, -105.09]]

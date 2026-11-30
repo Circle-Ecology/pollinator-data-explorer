@@ -166,6 +166,10 @@
   padding: 20px 24px 24px;
 }
 
+.dashboard-tabpanel-full {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 /* Optional one-line explainer for the whole tab, across both columns */
 .dashboard-tab-note {
   grid-column: 1 / -1;
@@ -176,6 +180,12 @@
   color: var(--dash-text-muted);
   font-size: 14px;
   line-height: 1.6;
+}
+
+.dashboard-tab-note a {
+  color: var(--dash-accent);
+  font-weight: 600;
+  text-decoration: underline;
 }
 
 .chart-list-heading {
@@ -601,6 +611,111 @@
   min-width: 24px;
   height: 18px;
   font-size: 11px;
+}
+
+/* General ID Encyclopedia */
+.genus-heading {
+  text-align: center;
+}
+
+.genus-heading h4 {
+  margin: 0;
+  font-family: var(--dash-font-title);
+  font-size: 28px;
+  font-weight: 400;
+}
+
+.genus-heading p {
+  margin: 4px 0 16px;
+  font-weight: 700;
+}
+
+.genus-stats,
+.genus-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.genus-stat {
+  padding: 16px;
+  background: var(--dash-surface-raised);
+  text-align: center;
+  font-size: 13px;
+}
+
+.genus-stat h5 {
+  margin: 0;
+  color: var(--dash-text-muted);
+  font-size: 14px;
+}
+
+.genus-stat p {
+  margin: 4px 0 0;
+}
+
+.genus-stat .genus-stat-value {
+  margin: 8px 0;
+  font-family: var(--dash-font-title);
+  font-size: 30px;
+}
+
+.genus-panels {
+  align-items: start;
+  margin-top: 24px;
+}
+
+.genus-panel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.genus-panel caption {
+  margin-bottom: 8px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.genus-panel th {
+  width: 1%;
+  padding: 3px 8px 3px 0;
+  font-weight: 400;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.genus-panel td {
+  padding: 3px 0;
+}
+
+.genus-track {
+  position: relative;
+  height: 24px;
+}
+
+.genus-bar {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+}
+
+.genus-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--dash-text);
+}
+
+/* position: relative keeps the visually hidden text inside its cell. */
+.genus-panel .genus-value {
+  position: relative;
+  width: 1%;
+  padding-left: 10px;
+  white-space: nowrap;
 }
 
 /* Narrow screens: the side list becomes a select above the chart */

@@ -78,6 +78,14 @@ export function genusState(entry, genus) {
   return entry.uniqueGenera?.includes(genus) ? 'unique' : 'present'
 }
 
+// A present genus's share of the site's occupants, or '' when there is none to
+// show. A share that rounds to zero reads "<1%", so it never looks absent.
+export function genusShareText(entry, genus) {
+  const rate = entry.generaShares?.[genus]?.rate
+  if (rate == null) return ''
+  return rate === 0 ? '<1%' : `${rate}%`
+}
+
 // One condition cell: its state and the text shown in it. Emergence is a
 // bonus when recorded; before `chart.emergenceRateFrom` its rate was
 // estimated, so the cell says "Recorded" instead of a percentage.

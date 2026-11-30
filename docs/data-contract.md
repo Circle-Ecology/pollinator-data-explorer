@@ -113,7 +113,9 @@ It must not contain staff-only information.
 | `surveyedInLatestSeason` | boolean | Yes | Surveyed in the latest survey year in the dataset, i.e. still monitored (US-37) |
 | `surveyDateCount` | number | Yes | Number of distinct public survey dates (US-37) |
 | `tunnelCount` | number | Yes | Number of distinct tunnels with a public survey (US-37) |
-| `occupiedTunnelCount` | number | Yes | Tunnels with any `Complete`, `Active` or `Reopened` public survey (US-37) |
+| `occupancyYear` | string | No | The site's latest surveyed season (`YYYY`) that the two counts below describe; `null` if never surveyed |
+| `occupiedTunnelCount` | number | Yes | Tunnels with any `Complete`, `Active` or `Reopened` survey in `occupancyYear` |
+| `availableTunnelCount` | number | Yes | Tunnels surveyed in `occupancyYear`, less never-occupied `Retired hole` tunnels |
 
 The last six fields are computed by the pipeline (`src/pipeline/siteStats.js`) and written to `sites.json`, so the browser never needs `observations.json`. If one is missing the browser treats it as `null` ("Not recorded").
 

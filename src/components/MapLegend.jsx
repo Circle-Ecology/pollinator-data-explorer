@@ -11,6 +11,7 @@ function MapLegend({ percents, trueToScale }) {
   return (
     <div className="map-legend">
       <div className="map-legend-title">Occupied holes</div>
+      <div className="map-legend-note">latest season at each site</div>
       <div className="map-legend-note">
         {trueToScale ? 'true-to-scale' : 'fixed size — zoom in for true scale'}
       </div>

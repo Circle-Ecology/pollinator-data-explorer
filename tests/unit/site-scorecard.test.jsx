@@ -9,6 +9,7 @@ import {
   buildGenusGroups,
   buildSiteOverYearsSites,
   conditionCell,
+  genusShareText,
   genusState,
   siteHeading,
 } from '../../src/utils/scorecardRows'
@@ -69,6 +70,15 @@ describe('scorecard rows - US-35', () => {
     expect(genusState(site5.entry, 'Hylaeus')).toBe('absent')
   })
 
+  it("formats a genus's share, never showing a present genus as 0%", () => {
+    const entry = { generaShares: { Heriades: { rate: 12 }, Hylaeus: { rate: 0 } } }
+
+    expect(genusShareText(entry, 'Heriades')).toBe('12%')
+    expect(genusShareText(entry, 'Hylaeus')).toBe('<1%')
+    expect(genusShareText(entry, 'Anthidium')).toBe('')
+    expect(genusShareText({}, 'Heriades')).toBe('')
+  })
+
   it('shows emergence as a rate only from 2026', () => {
     const [site1] = buildSiteOverYearsSites(overYears, dashboardData)
     const [y2025, y2026] = site1.columns
@@ -86,6 +96,14 @@ describe('scorecard rows - US-35', () => {
 })
 
 describe('All Sites scorecard - US-35', () => {
+  it('links to the evaluation flowcharts from the tab note', async () => {
+    await renderScorecard('scorecard-all-sites')
+    const link = screen.getByRole('link', { name: 'click here' })
+
+    expect(link).toHaveAttribute('href', '/pollinator-scorecard-flowcharts.pdf')
+    expect(link).toHaveAttribute('target', '_blank')
+  })
+
   it('shows a flagged risk factor with its rate and a flag marker', async () => {
     const table = await renderScorecard('scorecard-all-sites')
     const megachile = rowNamed(table, 'Megachile \\(Eutricharaea\\) >30%')

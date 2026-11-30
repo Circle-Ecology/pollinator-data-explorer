@@ -21,7 +21,9 @@ const stats = {
   surveyedInLatestSeason: true,
   surveyDateCount: 2,
   tunnelCount: 2,
+  occupancyYear: '2026',
   occupiedTunnelCount: 1,
+  availableTunnelCount: 2,
 }
 
 afterEach(() => vi.unstubAllGlobals())

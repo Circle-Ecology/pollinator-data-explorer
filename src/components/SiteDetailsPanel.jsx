@@ -58,10 +58,14 @@ function SiteDetailsPanel({ site }) {
         />
 
         <SiteStatRow
-          label="Occupancy rate"
+          label={
+            site.occupancyYear
+              ? `Occupancy rate (${site.occupancyYear})`
+              : 'Occupancy rate'
+          }
           value={formatOccupancyRate(
             site.occupiedTunnelCount,
-            site.tunnelCount
+            site.availableTunnelCount
           )}
         />
       </div>

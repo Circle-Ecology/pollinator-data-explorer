@@ -156,7 +156,9 @@ describe('SiteDetailsPanel - US-15', () => {
           surveyedInLatestSeason: true,
           surveyDateCount: 32,
           tunnelCount: 449,
-          occupiedTunnelCount: 170,
+          occupancyYear: '2026',
+          occupiedTunnelCount: 69,
+          availableTunnelCount: 315,
         }}
       />
     )
@@ -166,7 +168,7 @@ describe('SiteDetailsPanel - US-15', () => {
     expect(dialog).toHaveTextContent('Survey visits: 32')
     expect(dialog).toHaveTextContent('Holes count: 449')
     expect(dialog).toHaveTextContent(
-      'Occupancy rate: 38% (170 of 449)'
+      'Occupancy rate (2026): 22% (69 of 315)'
     )
     expect(dialog).toHaveTextContent(
       'Survey dates: May 7, 2023 - October 1, 2026'

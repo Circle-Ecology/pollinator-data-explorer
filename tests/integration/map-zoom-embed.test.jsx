@@ -38,7 +38,8 @@ const site = {
   siteId: 'Sherwood OS', propertyName: 'Sherwood OS (Site 5)', city: 'Longmont', state: 'CO',
   latitude: 40.2, longitude: -105.09, elevationMeters: 1491, firstSurveyDate: '2023-05-07',
   lastSurveyDate: '2026-10-01', surveyedInLatestSeason: true, surveyDateCount: 34,
-  tunnelCount: 500, occupiedTunnelCount: 296,
+  tunnelCount: 500, occupancyYear: '2026', occupiedTunnelCount: 180,
+  availableTunnelCount: 375,
 }
 
 beforeEach(() => {

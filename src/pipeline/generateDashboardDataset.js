@@ -322,9 +322,10 @@ const PROFILE_PANELS = {
   diameter: { level: c => (c.tunnel.tunnelDiameterInches != null ? String(c.tunnel.tunnelDiameterInches) : null) },
 }
 
-// A nest's plug depth is the last one recorded during its run.
-function lastPlugDepth(observations) {
-  return [...observations].reverse().find(o => o.plugDepth != null)?.plugDepth ?? null
+// The observation holding a cavity's end-of-season plug depth, for the genus pages.
+function endOfSeasonPlug(observations) {
+  return [...observations].sort(byDate).reverse().find(o =>
+    isOccupiedStatus(o.observationStatus) && NEST_OCCUPANT_TYPES.includes(o.occupantType) && o.plugDepth != null)
 }
 
 // cavityYears: [{ year, siteId, tunnel, observations }] (every cavity observed in a year).
@@ -353,10 +354,12 @@ function buildGenusProfiles(cavityYears) {
       for (const id of others) sharedWith.set(id, (sharedWith.get(id) ?? 0) + 1)
     }
 
+    // Availability covers only the years this General ID was recorded, as in report_v04.
+    const years = new Set(cavities.map(c => c.year))
     const panels = {}
     for (const [name, { level, order }] of Object.entries(PROFILE_PANELS)) {
       const availableBy = new Map()
-      for (const cavity of available) {
+      for (const cavity of available.filter(c => years.has(c.year))) {
         const key = level(cavity)
         if (key !== null) availableBy.set(key, (availableBy.get(key) ?? 0) + 1)
       }
@@ -378,11 +381,16 @@ function buildGenusProfiles(cavityYears) {
         })),
       }
     }
-    // Plug depth leaves out 2023 and has no availability tick.
+    // Plug depth: one end-of-season reading per cavity per year, as in report_v04: the last depth
+    // on an occupied Bee or Wasp observation, counted for that observation's General ID. Leaves out
+    // 2023 and has no availability tick.
     const depthCounts = new Map()
-    for (const { cavity, run } of nests) {
-      const depth = cavity.year === 2023 ? null : lastPlugDepth(run.observations)
-      if (PLUG_DEPTH_LEVELS.includes(depth)) depthCounts.set(depth, (depthCounts.get(depth) ?? 0) + 1)
+    for (const cavity of cavityYears) {
+      if (cavity.year === 2023) continue
+      const last = endOfSeasonPlug(cavity.observations)
+      if (last?.generalId !== generalId) continue
+      const level = normalizePlugDepth(last.plugDepth)
+      if (PLUG_DEPTH_LEVELS.includes(level)) depthCounts.set(level, (depthCounts.get(level) ?? 0) + 1)
     }
     panels.plugDepth = {
       nests: [...depthCounts.values()].reduce((sum, count) => sum + count, 0),
@@ -598,10 +606,16 @@ function buildScorecards(cavityYears, tally) {
       osmiaMud: { numerator: count(nests, run => run.generalId === 'Osmia (mud)'), denominator: occupants },
     }
     const emergence = { numerator: count(nests, hasRecord('Emergence')), denominator: sealed.length }
+    const presentGenera = [...new Set(nests.map(scorecardGenus).filter(g => g !== null))].sort(compareGroups)
+    // Each present genus as a share of all the site's occupants, the same denominator as the
+    // Other Occupants and Osmia (mud) conditions.
+    const generaShares = Object.fromEntries(presentGenera.map(genus => {
+      const share = { numerator: count(nests, run => scorecardGenus(run) === genus), denominator: occupants }
+      return [genus, { ...share, rate: ratePercent(share) }]
+    }))
     return {
-      year, siteId, conditions, emergence,
+      year, siteId, conditions, emergence, presentGenera, generaShares,
       siteNumber: cavities.map(c => c.tunnel.blockNumber).find(n => n != null) ?? null,
-      presentGenera: [...new Set(nests.map(scorecardGenus).filter(g => g !== null))].sort(compareGroups),
       emergenceRecorded: nests.some(run => (run.occupantType === 'Bee' || run.occupantType === 'Wasp') && hasRecord('Emergence')(run)),
     }
   })
@@ -615,7 +629,7 @@ function buildScorecards(cavityYears, tally) {
     conditions.emergence = { ...summary.emergence, rate: ratePercent(summary.emergence), recorded: summary.emergenceRecorded }
     return { year: summary.year, entry: {
       siteId: summary.siteId, siteNumber: summary.siteNumber,
-      presentGenera: summary.presentGenera, uniqueGenera, conditions, ...scored,
+      presentGenera: summary.presentGenera, uniqueGenera, generaShares: summary.generaShares, conditions, ...scored,
     } }
   })
 

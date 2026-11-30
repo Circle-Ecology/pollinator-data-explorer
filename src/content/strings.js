@@ -8,6 +8,8 @@ export const strings = {
   errorMessage:
     "We couldn't reach the data right now. Please try again in a few minutes.",
   retryLabel: 'Try again',
+  downloadIntro: 'Want the complete data?',
+  downloadLinkLabel: 'Download the CSV file',
   mapLoadingLabel: 'Loading monitoring sites…',
   mapEmptyTitle: 'No sites published yet',
   mapEmptyMessage:
@@ -35,6 +37,14 @@ export const strings = {
   dashboardRateAxisLabel: 'Sealed nest rate (%)',
   dashboardAvailableCavities: 'Available nesting holes',
   dashboardSealedNests: 'sealed nests',
+  // US-36: General ID Encyclopedia
+  genusSelectLabel: 'General ID',
+  genusNestsTitle: 'Nests Recorded',
+  genusParasitismTitle: 'Parasitism',
+  genusMultiGenusTitle: 'Multi-genus Cavity Use',
+  genusSmallSample: 'Small sample (fewer than 10 nests): interpret with this in mind',
+  genusNoSealedNests: 'No sealed nests recorded yet',
+  genusAvailableShare: 'of available cavities',
   // US-35: Site Scorecard
   scorecardSiteLabel: 'Site',
   scorecardConditionsGroup: 'Conditions',

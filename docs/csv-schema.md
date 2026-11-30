@@ -3,6 +3,12 @@
 This document defines the Circle Ecology CSV export that the Pollinator Data Explorer validates (US-07, #12).
 It was written against the real export `combined_data_clean_v02.csv` and its re-saved copy `combined_data_clean_v02-2.csv`: 42,420 rows, 34 columns, 2,973 distinct tunnels.
 
+## Published sheet
+
+The site reads, and links to for download, a separate public Google Sheet (`SHEET_CSV_EXPORT_URL`). A Google Sheets function fills it from the original data and leaves out the staff-only columns, so it has the 29 columns listed under [Columns](#columns).
+
+These original columns are **staff-only** and must never be added to the published sheet: `Observer`, `Last Name`, `First Name`, `Observer Email` and `Notes`. Check that they are still left out after any change to the sheet function or to the original data's columns. As a backstop, the validator drops them from its output if they appear (`STAFF_ONLY_HEADERS`).
+
 The constants in `src/validation/csvSchema.js` must match this document.
 
 ## File rules
@@ -21,7 +27,6 @@ The constants in `src/validation/csvSchema.js` must match this document.
 ## Columns
 
 **Required** headers must be present (else `MISSING_HEADER`) and non-empty on surveyed rows (else `REQUIRED_FIELD_MISSING`).
-**Staff-only** columns are ingested but must never be published.
 
 | # | Header | Status | Type | Allowed values | Example | Data Contract field |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -34,31 +39,26 @@ The constants in `src/validation/csvSchema.js` must match this document.
 | 7 | `Plug Color` | Optional | text | | `yellow` | `plugColor` |
 | 8 | `Occupant type` | Optional | enum | `Bee`, `Wasp`, `Other`, `Spider`, `Unknown`, `Ant(s)`, `Pill Bug` | `Bee` | `occupantType` |
 | 9 | `Plug confidence` | Optional | enum | `Sure`, `Pretty sure`, `Unsure` | `Sure` | `plugConfidence` |
-| 10 | `Observer` | Staff-only | string (UUID) | | `2bf7e3e6-…` | `observerId` |
-| 11 | `Last Name` | Staff-only | string | | *(staff name)* | `observerLastName` |
-| 12 | `First Name` | Staff-only | string | | *(staff name)* | `observerFirstName` |
-| 13 | `Observer Email` | Staff-only | string | | *(staff email)* | `observerEmail` |
-| 14 | `Nester of family` | Optional | text | | `Megachilidae` | `nesterFamily` |
-| 15 | `General ID` | Optional | text | | `Megachile (Eutricharaea)` | `generalId` |
-| 16 | `Whole or hole` | Optional | enum | `Empty`, `Sealed`, `Not Sealed`, `Emergence`, `Parasitism`, `Chalkbrood Characteristics` (recoded from "old nest" notes, never counted as Sealed) | `Sealed` | `wholeOrHole` |
-| 17 | `Common Name` | Optional | text | | `Leafcutting bee` | `commonName` |
-| 18 | `Notes` | Optional | text | | `NA` | `notes` (staff-only per Data Contract) |
-| 19 | `Manufactured Empty` | Optional | boolean | Seen: `TRUE`, `FALSE` (not enforced) | `FALSE` | `manufacturedEmpty` |
-| 20 | `Block # (site)` | Required | string | | `1` | `blockNumber` |
-| 21 | `Direction` | Required | enum | `N`, `NE`, `E`, `SE`, `S`, `SW`, `NW` | `N` | `direction` |
-| 22 | `Installation Year` | Required | number | | `2023` | `installationYear` |
-| 23 | `Tunnel Diameter (inches)` | Required | enum (number) | `0.125`, `0.25`, `0.375` | `0.25` | `tunnelDiameterInches` |
-| 24 | `Coarse Woody Debris Type` | Required | enum | `Log`, `Snag` | `Log` | `coarseWoodyDebrisType` |
-| 25 | `Substrate Type` | Required | enum | `Cottonwood`, `Pine` | `Pine` | `substrateType` |
-| 26 | `Row` | Optional | string | | `C` | `gridRow` |
-| 27 | `Column` | Optional | string | | `2` | `gridColumn` |
-| 28 | `Property Name` | Required | string | | `Boulder Creek Estates OS` | `propertyName` |
-| 29 | `City` | Required | string | | `Longmont` | `city` |
-| 30 | `State` | Required | string | | `CO` | `state` |
-| 31 | `Coordinates` | Required | `"lat, lon"` text | Two comma-separated decimals; latitude `-90..90`, longitude `-180..180` | `40.15506, -105.0034` | split into `latitude` + `longitude` |
-| 32 | `Elevation (meters)` | Optional | number | | `1482` | `elevationMeters` |
-| 33 | `Sun Exposure` | Required | enum | `full sun`, `partial sun` | `partial sun` | `sunExposure` |
-| 34 | `Site` | Optional | string (UUID) | | `NA` | `siteId` (to be confirmed by the team) |
+| 10 | `Nester of family` | Optional | text | | `Megachilidae` | `nesterFamily` |
+| 11 | `General ID` | Optional | text | | `Megachile (Eutricharaea)` | `generalId` |
+| 12 | `Whole or hole` | Optional | enum | `Empty`, `Sealed`, `Not Sealed`, `Emergence`, `Parasitism`, `Chalkbrood Characteristics` (recoded from "old nest" notes, never counted as Sealed) | `Sealed` | `wholeOrHole` |
+| 13 | `Common Name` | Optional | text | | `Leafcutting bee` | `commonName` |
+| 14 | `Manufactured Empty` | Optional | boolean | Seen: `TRUE`, `FALSE` (not enforced) | `FALSE` | `manufacturedEmpty` |
+| 15 | `Block # (site)` | Required | string | | `1` | `blockNumber` |
+| 16 | `Direction` | Required | enum | `N`, `NE`, `E`, `SE`, `S`, `SW`, `NW` | `N` | `direction` |
+| 17 | `Installation Year` | Required | number | | `2023` | `installationYear` |
+| 18 | `Tunnel Diameter (inches)` | Required | enum (number) | `0.125`, `0.25`, `0.375` | `0.25` | `tunnelDiameterInches` |
+| 19 | `Coarse Woody Debris Type` | Required | enum | `Log`, `Snag` | `Log` | `coarseWoodyDebrisType` |
+| 20 | `Substrate Type` | Required | enum | `Cottonwood`, `Pine` | `Pine` | `substrateType` |
+| 21 | `Row` | Optional | string | | `C` | `gridRow` |
+| 22 | `Column` | Optional | string | | `2` | `gridColumn` |
+| 23 | `Property Name` | Required | string | | `Boulder Creek Estates OS` | `propertyName` |
+| 24 | `City` | Required | string | | `Longmont` | `city` |
+| 25 | `State` | Required | string | | `CO` | `state` |
+| 26 | `Coordinates` | Required | `"lat, lon"` text | Two comma-separated decimals; latitude `-90..90`, longitude `-180..180` | `40.15506, -105.0034` | split into `latitude` + `longitude` |
+| 27 | `Elevation (meters)` | Optional | number | | `1482` | `elevationMeters` |
+| 28 | `Sun Exposure` | Required | enum | `full sun`, `partial sun` | `partial sun` | `sunExposure` |
+| 29 | `Site` | Optional | string (UUID) | | `NA` | `siteId` (to be confirmed by the team) |
 
 ### Notes on individual columns
 

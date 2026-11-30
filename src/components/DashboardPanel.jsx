@@ -88,15 +88,30 @@ function DashboardPanel({
           role="tabpanel"
           id={`dashboard-panel-${tab.id}`}
           aria-labelledby={`dashboard-tab-${tab.id}`}
-          className="dashboard-tabpanel"
+          className={`dashboard-tabpanel${tab.hideChartList ? ' dashboard-tabpanel-full' : ''}`}
         >
-          {tab.note && <p className="dashboard-tab-note">{tab.note}</p>}
+          {tab.note && (
+            <p className="dashboard-tab-note">
+              {tab.note}
+              {tab.noteLink && (
+                <>
+                  {' '}
+                  <a href={tab.noteLink.href} target="_blank" rel="noopener noreferrer">
+                    {tab.noteLink.label}
+                  </a>
+                  .
+                </>
+              )}
+            </p>
+          )}
 
-          <ChartList
-            tab={tab}
-            selectedChartId={chart.id}
-            onSelectChart={(chartId) => update({ chart: chartId })}
-          />
+          {!tab.hideChartList && (
+            <ChartList
+              tab={tab}
+              selectedChartId={chart.id}
+              onSelectChart={(chartId) => update({ chart: chartId })}
+            />
+          )}
 
           <ChartView
             chart={chart}
