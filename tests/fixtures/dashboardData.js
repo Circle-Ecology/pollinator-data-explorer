@@ -63,6 +63,27 @@ const SCORECARD_SITE_1_2025 = scorecard({
   score: 10, category: 'Medium',
 })
 
+// One General ID's page as the pipeline writes it.
+function genusProfile(generalId, { nests, sealedNests, parasitized, shared, cavities }) {
+  const panel = (rows) => ({ nests, availableTotal: 100, rows })
+  const split = (first, second) => panel([
+    { level: first, nests, available: 60 },
+    { level: second, nests: 0, available: 40 },
+  ])
+  return {
+    generalId, nests, years: [2026], sites: 2, sealedNests, parasitized,
+    competition: { cavities, shared, sharedWith: [{ generalId: 'Solierella', cavities: shared }] },
+    panels: {
+      direction: split('N', 'S'),
+      age: split('1st season', '2nd season'),
+      cwd: split('Log', 'Snag'),
+      substrate: split('Cottonwood', 'Pine'),
+      diameter: split('0.25', '0.375'),
+      plugDepth: { nests, rows: [{ level: 'flush', nests }, { level: 'protruding', nests: 0 }] },
+    },
+  }
+}
+
 // A small dashboard.json in the US-28 shape. Site totals agree across the
 // occupant charts, as they do in the real pipeline output. No 2024: the study skipped it.
 export const dashboardData = {
@@ -287,6 +308,10 @@ export const dashboardData = {
       2026: [
         { siteId: 'Site 1', propertyName: 'Site 1', Bee: 175, Wasp: 44, Unknown: 14, Other: 10, total: 243 },
       ],
+    },
+    'genus-profile': {
+      Isodontia: genusProfile('Isodontia', { nests: 300, sealedNests: 232, parasitized: 0, shared: 35, cavities: 273 }),
+      Heriades: genusProfile('Heriades', { nests: 4, sealedNests: 0, parasitized: 0, shared: 1, cavities: 4 }),
     },
   },
 }

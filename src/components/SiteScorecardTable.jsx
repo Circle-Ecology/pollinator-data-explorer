@@ -3,6 +3,7 @@ import { strings } from '../content/strings'
 import {
   buildGenusGroups,
   conditionCell,
+  genusShareText,
   genusState,
 } from '../utils/scorecardRows'
 
@@ -27,12 +28,13 @@ function VisuallyHidden({ children }) {
   return <span className="scorecard-sr-only">{children}</span>
 }
 
-function GenusCell({ state }) {
+function GenusCell({ state, share }) {
   const { icon, label } = GENUS_CELLS[state]
   return (
     <td className={`scorecard-cell scorecard-${state}`}>
       {icon && <span aria-hidden="true">{icon}</span>}
       <VisuallyHidden>{label}</VisuallyHidden>
+      {share && ` ${share}`}
     </td>
   )
 }
@@ -101,7 +103,11 @@ export function ScorecardGrid({ chart, data, columns, caption }) {
                 <tr key={genus}>
                   <th scope="row" className="scorecard-label">{genus}</th>
                   {columns.map((column) => (
-                    <GenusCell key={column.key} state={genusState(column.entry, genus)} />
+                    <GenusCell
+                      key={column.key}
+                      state={genusState(column.entry, genus)}
+                      share={genusShareText(column.entry, genus)}
+                    />
                   ))}
                 </tr>
               ))}

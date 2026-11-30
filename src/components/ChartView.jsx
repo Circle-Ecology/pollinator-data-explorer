@@ -7,6 +7,7 @@ import {
 import { getCaveatText } from '../utils/chartCaveat'
 import { buildFacetedRows, getSiteNumbers } from '../utils/facetedChartRows'
 import { buildGenusRows, buildTypeGenusRows } from '../utils/genusChartRows'
+import { buildGenusPages } from '../utils/genusProfileRows'
 import {
   buildGroupedCountRows,
   buildGroupedCountSummary,
@@ -16,6 +17,7 @@ import { buildAllSitesColumns, buildSiteOverYearsSites } from '../utils/scorecar
 import ChartDataTable from './ChartDataTable'
 import ChartSnippet from './ChartSnippet'
 import FacetedStackedBarChart from './FacetedStackedBarChart'
+import GenusProfile from './GenusProfile'
 import GroupedBarChart from './GroupedBarChart'
 import GroupedCountTable from './GroupedCountTable'
 import HorizontalBarChart from './HorizontalBarChart'
@@ -79,6 +81,10 @@ const CHART_TYPES = {
     Table: ChartDataTable,
     buildRows: (chart, data, year) =>
       buildTypeGenusRows(chart, data.charts[chart.id], { year }),
+  },
+  genusProfile: {
+    Chart: GenusProfile,
+    buildRows: (chart, data) => buildGenusPages(data.charts[chart.id]),
   },
   scorecardAllSites: {
     Chart: SiteScorecardTable,

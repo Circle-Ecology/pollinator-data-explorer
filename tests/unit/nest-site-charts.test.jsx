@@ -65,13 +65,11 @@ describe('Nest Sites tab - US-33', () => {
     ])
   })
 
-  it('explains "sealed nest rate" in one sentence above the charts', async () => {
+  it('explains "sealed nest rate" above the charts', async () => {
     window.history.replaceState(null, '', '/embed?tab=nest-sites')
     render(<DashboardPanel loadData={loadData} />)
 
     const note = await screen.findByText(/^Sealed nest rate is the share/)
-    // Exactly one sentence: one terminal mark, at the very end.
-    expect(note.textContent.trim().match(/[.!?]/g)).toHaveLength(1)
     expect(note.textContent.trim()).toMatch(/[.!?]$/)
   })
 

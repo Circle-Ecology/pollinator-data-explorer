@@ -2,14 +2,16 @@
 // Circle Ecology staff can reorder tabs, reword titles, snippets and caveats,
 // or recolor series here without touching any component.
 //
-// Each tab: { id, label, note?, charts }. `note` is one optional sentence
-// shown above the tab's charts.
+// Each tab: { id, label, note?, noteLink?, hideChartList?, charts }.
+// `hideChartList` gives a one-chart tab the full width. `note` is optional text
+// shown above the tab's charts; `noteLink` ({ label, href }) is a link that
+// ends it and opens in a new tab.
 //
 // Each chart:
 //   id            - must match a chart id in /data/dashboard.json
 //   title         - shown above the chart and in the side list
-//   snippet       - 1-3 sentences, at most 300 characters, explaining how to
-//                   read the chart. No specific figures: the data refreshes.
+//   snippet       - at most 550 characters, explaining how to read the
+//                   chart. No specific figures: the data refreshes.
 //   caveat        - optional data note shown below the snippet: plain text
 //                   (every year) or { text, years } (only those years)
 //   component     - chart type, a key of CHART_TYPES in ChartView:
@@ -20,7 +22,9 @@
 //                   (ranked horizontal bars, stacked by series),
 //                   'groupedHorizontalBar' (horizontal bars grouped and
 //                   colored by facetSeries), or the Site Scorecard
-//                   tables 'scorecardAllSites' and 'scorecardSiteOverYears'
+//                   tables 'scorecardAllSites' and 'scorecardSiteOverYears',
+//                   or 'genusProfile' (one page per General ID, worded in
+//                   genusProfiles.js)
 //   supportsYears - true: one year at a time with a year toggle;
 //                   false: every year side by side on the x-axis
 //   measures      - which of 'count' and 'percent' the measure toggle offers
@@ -63,7 +67,7 @@
 
 import { brandColors } from './brandColors'
 
-export const SNIPPET_MAX_LENGTH = 300
+export const SNIPPET_MAX_LENGTH = 550
 
 // US-35: shared by both Site Scorecard views.
 const SCORECARD_FIELDS = {
@@ -90,9 +94,8 @@ const SCORECARD_FIELDS = {
   ],
   emergenceRateFrom: 2026,
   caveat:
-    'The category cutoffs (Low up to 5, Medium 6 to 10, High 11 to 15, ' +
-    'Very High 16 and up) are provisional until Circle Ecology confirms them. ' +
-    'Emergence was estimated before 2026, so earlier years show "Recorded" ' +
+    'The category cutoffs are Low up to 5, Medium 6 to 10, High 11 to 15 ' +
+    'and Very High 16 and up. Emergence was estimated before 2026, so earlier years show "Recorded" ' +
     'instead of a rate.',
 }
 
@@ -133,6 +136,12 @@ const OTHER_TYPE_SERIES = [
     trackedFrom: 2026,
   },
   { key: 'Other', label: 'Other', color: brandColors.other },
+]
+
+// The observation period charts stack "Other" at the bottom.
+const otherFirst = (series) => [
+  ...series.filter(({ key }) => key === 'Other'),
+  ...series.filter(({ key }) => key !== 'Other'),
 ]
 
 // Single-color totals use the theme's slate, as in the deck.
@@ -312,7 +321,7 @@ export const dashboardConfig = [
         categoryKey: 'period',
         categoryFormat: 'periodRange',
         categoryLabel: 'Period',
-        series: OCCUPANT_TYPE_SERIES,
+        series: otherFirst(OCCUPANT_TYPE_SERIES),
       },
       {
         id: 'other-by-period-type',
@@ -329,7 +338,7 @@ export const dashboardConfig = [
         categoryKey: 'period',
         categoryFormat: 'periodRange',
         categoryLabel: 'Period',
-        series: OTHER_TYPE_SERIES,
+        series: otherFirst(OTHER_TYPE_SERIES),
       },
     ],
   },
@@ -341,9 +350,14 @@ export const dashboardConfig = [
         id: 'occupants-by-type-genus',
         title: 'Occupants by Occupant Type and General ID',
         snippet:
-          'Each bar is one genus (General ID), grouped by occupant type and ' +
-          'colored to match. In percentage view each bar is its share of ' +
-          'that occupant type, so the bars in each group add up to 100%.',
+          'Each bar is one General ID. A single genus may be associated with ' +
+          'multiple General IDs because a General ID is specific to the nest ' +
+          'plug material used. For example, the genus Megachile includes four ' +
+          'General IDs, with each bee within a General ID using a specific ' +
+          'type of nesting material. Each General ID is grouped by occupant ' +
+          'type and colored to match. In percentage view, each bar is its ' +
+          'share of that occupant type, so the bars in each group add up to ' +
+          '100%.',
         caveat: OCCUPANTS_2025_CAVEAT,
         component: 'groupedHorizontalBar',
         supportsYears: true,
@@ -358,9 +372,14 @@ export const dashboardConfig = [
         id: 'occupants-by-genus',
         title: 'Occupants by General ID',
         snippet:
-          'Each bar is one genus (General ID), ranked from most to fewest ' +
-          'occupants, with its color split by occupant type. In percentage ' +
-          "view each bar is that genus's share of all occupants that year.",
+          'Each bar is one General ID, ranked from most to fewest occupants, ' +
+          'with its color split by occupant type. In percentage view, each ' +
+          "bar is that General ID's share of all occupants that year. A note " +
+          'on genus: a single genus may be associated with multiple General ' +
+          'IDs because a General ID is specific to the nest plug material ' +
+          'used. For example, the genus Megachile includes four General IDs, ' +
+          'with each bee within a General ID using a specific type of nesting ' +
+          'material.',
         caveat: OCCUPANTS_2025_CAVEAT,
         component: 'horizontalBar',
         supportsYears: true,
@@ -374,9 +393,10 @@ export const dashboardConfig = [
         id: 'multi-genus-cavities-by-site',
         title: 'Percentage of Occupied Fabricated Cavities with More Than One Genus, by Site',
         snippet:
-          "Each bar is the share of a site's occupied nesting holes that " +
-          'held more than one genus during the year. A hole counts once, ' +
-          'however many genera or nests it held.',
+          "Each bar is the share of a site's occupied nesting holes that held " +
+          'more than one genus during the year. This metric is also shown in ' +
+          "the Scorecard charts as 'Multi-genus Cavity Use' to indicate the " +
+          'possible occurrence of competition over certain holes at a site.',
         component: 'siteRate',
         supportsYears: true,
         measures: ['rate'],
@@ -396,16 +416,16 @@ export const dashboardConfig = [
     label: 'Nests by Structural Factors',
     note:
       'Sealed nest rate is the share of available nesting holes at each ' +
-      'level that held a sealed bee or wasp nest that year, so levels with ' +
-      "more holes don't look better just for having more.",
+      'level that held a sealed bee or wasp nest that year. These charts ' +
+      'share nesting detail preferences among these solitary pollinators.',
     charts: [
       sealedRateChart({
         id: 'sealed-rate-by-cwd',
         title: 'Sealed Nest Rate by Coarse Woody Debris Type and Occupant Type',
         snippet:
-          'Each pair of bars compares how often bees and wasps sealed a ' +
-          'nest in logs (lying down) versus snags (standing) in the selected ' +
-          'year. A taller bar means that structure was used more for its size.',
+          'Each pair of bars compares how many bees and wasps sealed nests in ' +
+          'the available fabricated holes that were drilled in the logs ' +
+          '(horizontal CWD) versus snags (vertical CWD) in the selected year.',
         caveat: in2023(`${SNAGS_FROM_2025}, so this year shows logs only.`),
         categoryKey: 'group',
         categoryLabel: 'Structure',
@@ -429,7 +449,8 @@ export const dashboardConfig = [
         snippet:
           'Each pair of bars is one direction a log or snag faces, comparing ' +
           'bee and wasp sealed nest rates. Logs are listed first, then snags, ' +
-          'each going around the compass from north.',
+          'along with the corresponding direction the holes made for nesting ' +
+          'sites in the wood are facing.',
         caveat: in2023(
           `${SNAGS_FROM_2025}, so this year shows log directions only.`
         ),
@@ -454,9 +475,11 @@ export const dashboardConfig = [
         id: 'sealed-rate-by-diameter',
         title: 'Sealed Nest Rate by Fabricated Cavity Diameter and Occupant Type',
         snippet:
-          'Each pair of bars is one nesting-hole width, in inches. Bees and ' +
-          'wasps often prefer different widths, so compare where each one ' +
-          'is tallest.',
+          'Each pair of bars is one nesting-hole width, in inches, based on ' +
+          'occupant type. Colorado is home to a diverse group of solitary ' +
+          'bees and wasps of different sizes. Having a variety of nesting ' +
+          'hole sizes can provide nesting sites for more diverse populations ' +
+          'and help us understand their specific nesting needs.',
         categoryKey: 'group',
         categoryLabel: 'Diameter (inches)',
       }),
@@ -487,10 +510,10 @@ export const dashboardConfig = [
         id: 'nest-status-by-type',
         title: 'Nests by Observation Status',
         snippet:
-          'Each pair of bars counts the bee and wasp nests that reached a ' +
-          'status during the selected year. A nest can reach more than one ' +
-          '(Active, then Complete, then Emerged), so the bars overlap rather ' +
-          'than adding up to the number of nests.',
+          'Each pair of bars counts all the bee and wasp nests by their final ' +
+          'observed status during the selected year. For example, a nest ' +
+          'observed on the final observation date of the season, October 1, ' +
+          '2026, would be either Active, Complete or Emerged.',
         caveat:
           'Parasitism % in the data table is parasitized nests as a share ' +
           'of nests that were sealed at any point that year.',
@@ -537,9 +560,14 @@ export const dashboardConfig = [
         id: 'plug-depth-by-year',
         title: 'Nested Fabricated Cavities by End-of-Season Plug Depth',
         snippet:
-          'Each bar is one plug depth, from deepest to shallowest. Every ' +
-          'nesting hole that held a bee, wasp or unknown nest that year ' +
-          'counts once, at the last depth recorded while it was occupied.',
+          'Each bar is one sealed nest plug depth, from deepest to ' +
+          'shallowest. Every nesting hole that held a bee, wasp or unknown ' +
+          'nest that year counts once, at the last depth recorded while it ' +
+          'was occupied. This measurement is important because it can help us ' +
+          'ask why, in some years, a larger percentage of nest plugs were ' +
+          'deeper (not fully complete). Was it due to limited resource ' +
+          'availability, are the females not living as long, or are other ' +
+          'changes to the sites influencing this nesting behavior?',
         caveat: in2023(
           'Only two depths (1/2 inch and protruding) were recorded in 2023; ' +
             'the other four were added in 2025.'
@@ -560,18 +588,26 @@ export const dashboardConfig = [
     id: 'site-scorecard',
     label: 'Site Scorecard',
     note:
-      'Each site earns a point for every genus found there and for each ' +
+      'Each site earns a point for every general ID found there and for each ' +
       'healthy condition, out of 24; a flag marks a condition to look into ' +
-      'and does not lower the score.',
+      'and does not lower the score. For recommendations on flags for ' +
+      'further evaluation,',
+    // Served from public/. Replace that file to update the flowcharts.
+    noteLink: {
+      label: 'click here',
+      href: '/pollinator-scorecard-flowcharts.pdf',
+    },
     charts: [
       {
         id: 'scorecard-all-sites',
         title: 'Site Scorecard: All Sites',
         snippet:
-          'Each column is one site. A check is a genus found there that year, ' +
-          'a star a genus found at no other site. Below are condition rates: ' +
-          '+1 marks a bonus point, a flag a rate over 30%. Compare sites ' +
-          'within a year, not across years.',
+          'Each column is one site. A check is a general ID found there that ' +
+          'year, a star is a general ID found at no other site, each with its ' +
+          "share of the site's occupants. Below are condition rates: +1 marks " +
+          'a bonus point, a flag a rate over 30% (a preliminary management ' +
+          'threshold that will be refined with additional monitoring). ' +
+          'Compare sites within a year, not across years.',
         component: 'scorecardAllSites',
         supportsYears: true,
         ...SCORECARD_FIELDS,
@@ -581,11 +617,44 @@ export const dashboardConfig = [
         title: 'Site Scorecard: One Site Across Years',
         snippet:
           'Each column is one year for the chosen site, scored on that ' +
-          "year's data alone. Use it to see which genera and conditions " +
+          "year's data alone. Percentages under each genus are its share of " +
+          "that year's occupants. Use it to see which genera and conditions " +
           'changed at a site over time.',
         component: 'scorecardSiteOverYears',
         supportsYears: false,
         ...SCORECARD_FIELDS,
+      },
+    ],
+  },
+  {
+    id: 'encyclopedia',
+    label: 'General ID Encyclopedia',
+    note:
+      'One page per bee and wasp General ID, summarizing what the Longmont ' +
+      'data says about where and how the females nest. Every year of data is ' +
+      'combined, since most General IDs have too few nests in any single year ' +
+      'to show separately.',
+    hideChartList: true,
+    charts: [
+      {
+        id: 'genus-profile',
+        title: 'General ID Encyclopedia',
+        snippet:
+          "Each bar is the share of this General ID's nests at that level, " +
+          'with the count in parentheses. The black tick is the share of all ' +
+          'available fabricated cavities at that level, so a bar past its tick ' +
+          'means nesting there more often than availability alone would ' +
+          'predict. Parasitism is a share of sealed nests. Multi-genus Cavity ' +
+          'Use is the share of cavities used that also held another General ID ' +
+          'that year.',
+        caveat:
+          'Plug depth is one end-of-season reading per fabricated cavity per ' +
+          'year and leaves out 2023, which recorded only two of the six ' +
+          'depths. Log/Snag Age counts the installation year as the 1st season.',
+        component: 'genusProfile',
+        supportsYears: false,
+        measures: ['count'],
+        series: [],
       },
     ],
   },

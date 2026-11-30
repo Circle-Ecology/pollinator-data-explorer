@@ -66,13 +66,19 @@ describe('Season tab - US-31', () => {
     expect(within(emptyRow).getAllByRole('cell').at(-1)).toHaveTextContent('0')
   })
 
+  it('stacks "Other" at the bottom of both period charts', () => {
+    for (const id of ['occupants-by-period-type', 'other-by-period-type']) {
+      expect(chartById(id).series[0].key).toBe('Other')
+    }
+  })
+
   it('applies tracking years to the Other-types period chart', async () => {
     const table = await renderTable('other-by-period-type', 2023)
     const headers = within(table)
       .getAllByRole('columnheader')
       .map((cell) => cell.textContent)
 
-    expect(headers).toEqual(['Period', 'Spider', 'Other', 'Total'])
+    expect(headers).toEqual(['Period', 'Other', 'Spider', 'Total'])
   })
 })
 

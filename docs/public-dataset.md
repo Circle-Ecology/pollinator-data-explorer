@@ -359,10 +359,10 @@ per bee or wasp General ID (not Other or Unknown), 18 in the current data. Each 
 `parasitized / sealedNests`), `competition` (`cavities` that held the genus, how many `shared` a
 cavity-year with another distinct General ID on any observation, and `sharedWith` counts) and `panels`. Panels `direction`, `age`,
 `cwd`, `substrate` and `diameter` have `{ nests, availableTotal, rows: [{ level, nests, available }] }`,
-where `available / availableTotal` is the availability tick; levels with cavities but no nests are
-kept. Age is seasons since installation (the installation year is the 1st season). `plugDepth` has
-`{ nests, rows: [{ level, nests }] }`, leaves out 2023, has no availability, and uses the last plug
-depth recorded in each nest's run. Checked against the deck's Hylaeus page: every count and every availability tick matches.
+where `available / availableTotal` is the availability tick, counted over the years that General ID
+was recorded; levels with cavities but no nests are kept. Age is seasons since installation (the installation year is the 1st season). `plugDepth` has
+`{ nests, rows: [{ level, nests }] }`, leaves out 2023, has no availability, and counts each cavity
+once per year at the last depth on an occupied Bee or Wasp observation, under that observation's General ID. Checked against the deck's Hylaeus page: every count and every availability tick matches.
 
 **Nest rule** (`NEST_RULES`, from Circle Ecology): a new nest starts when an Active or Complete
 observation with Whole or hole = Sealed comes right after an Empty or Reopened one, or when the plug
@@ -421,7 +421,8 @@ no longer zeroes the score: the flagged condition just earns no point, `flagged`
 (`SCORECARD_CONDITION_LABELS`; the condition id is `multiGenus`; genus pages keep `competition`).
 `SCORE_MAX` is 24 (19 genera + 4 bonuses + the one only-at-this-site bonus). `scorecard-genera`
 lists the genus rows with their Bee, Wasp or Unknown group; `scorecard-all-sites` is keyed by year
-with one entry per site (`siteId`, `siteNumber`, `presentGenera`, `uniqueGenera`, `conditions`,
+with one entry per site (`siteId`, `siteNumber`, `presentGenera`, `uniqueGenera`, `generaShares`
+(per present genus: its occupants / all the site's occupants), `conditions`,
 `score`, `max`, `category`, `flagged`, `flags`); `scorecard-site-over-years` is keyed by site then
 year, and only has sites with more than one year (not Site 2, which is 2023 only). Each condition has
 `numerator`, `denominator`, `rate` and `state` (`bonus`, `flag` or `none`); Emergence has `recorded`
@@ -441,6 +442,6 @@ Definitions (confirmed by Circle Ecology):
 Checked against the deck's scorecards: 2026 Megachile (Eutricharaea) shares now match at every site
 (26%, 40%, 48%, 26%, 13%, 8%), so Site 7 in 2026 is no longer flagged and scores 17 ("Very High"), and the
 2023 multi-genus shares match (5%, 4%, 21%, 8%). 2025 Site 3 is flagged (Other is 38% of its occupants) and
-Site 4 scores 11, as in the deck. The category cut-offs (Low below 8, High 8-15, Very High 16+) are still
-inferred from the few scores the deck shows, and whether the only-at-this-site bonus is a single point is
-unconfirmed (open question to Circle Ecology).
+Site 4 scores 11, as in the deck. The category cut-offs (Low up to 5, Medium 6-10, High 11-15, Very High 16+) and the maximum of five
+bonus points match Circle Ecology's scorecard flowcharts
+(`public/pollinator-scorecard-flowcharts.pdf`).
