@@ -17,7 +17,7 @@ export const GENUS_PAGES = [
   bee('Megachile (multiple)', 'Megachilidae', 'Leafcutting bee', 'Whole leaf pieces'),
   bee('Megachile (Sayapis)', 'Megachilidae', 'Leafcutting bee', 'Chewed vegetation with dirt'),
   bee('Osmia (mud)', 'Megachilidae', 'Mason bee', 'Mud (chunky, early season)'),
-  bee('Osmia (vegetation)', 'Megachilidae', 'Mason bee', 'Chewed vegetation (early season Osmia)'),
+  bee('Osmia (vegetation)', 'Megachilidae', 'Mason bee', 'Chewed vegetation'),
   wasp('Eumeninae', 'Vespidae', 'Potter wasp', 'Mud (sand, smooth, flat, or globby)'),
   wasp('Isodontia', 'Sphecidae', 'Grass carrying wasp', 'Grass'),
   wasp('Passaloecus or Psenulus', 'Crabronidae', 'Aphid wasp', 'Light resin often with debris'),
