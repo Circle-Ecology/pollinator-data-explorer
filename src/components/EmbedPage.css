@@ -12,3 +12,13 @@
   margin-left: auto;
   margin-right: auto;
 }
+
+.embed-page > .data-download {
+  margin: 0 0 24px;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.data-download a {
+  color: #577253; /* Circle Ecology Dark Green */
+}

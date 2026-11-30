@@ -8,6 +8,8 @@ export const strings = {
   errorMessage:
     "We couldn't reach the data right now. Please try again in a few minutes.",
   retryLabel: 'Try again',
+  downloadIntro: 'Want the complete data?',
+  downloadLinkLabel: 'Download the CSV file',
   mapLoadingLabel: 'Loading monitoring sites…',
   mapEmptyTitle: 'No sites published yet',
   mapEmptyMessage:

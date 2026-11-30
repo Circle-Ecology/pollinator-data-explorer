@@ -181,6 +181,11 @@ The dataset is deployed with the React app on Netlify; there is no separate serv
   changes, update the header in `netlify.toml` too; `tests/integration/netlify-build.test.js`
   checks they match.
 
+- **CSV download:** the bottom of the embed page links to the sheet's published
+  CSV export (`SHEET_CSV_EXPORT_URL`, built into the site by `vite.config.js`).
+  Visitors get the sheet as it is, without the pipeline's validation or field
+  allowlist, so staff-only columns must never be added to the published sheet.
+
 To check a live deploy or deploy preview:
 `DEPLOYED_URL=https://<site>.netlify.app npx vitest run tests/integration/deployed-data-files.test.js`
 

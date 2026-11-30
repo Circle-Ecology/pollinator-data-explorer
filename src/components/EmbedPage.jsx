@@ -2,6 +2,7 @@
 import { useCallback, useRef, useState } from 'react'
 import './EmbedPage.css'
 import DashboardPanel from './DashboardPanel'
+import DataDownloadLink from './DataDownloadLink'
 import MapView from './MapView'
 import ObservationExplorer from './ObservationExplorer'
 
@@ -90,6 +91,8 @@ function EmbedPage() {
       />
 
       <DashboardPanel />
+
+      <DataDownloadLink />
     </div>
   )
 }
