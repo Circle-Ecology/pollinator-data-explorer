@@ -69,8 +69,10 @@ Public objects follow the existing [data contract](data-contract.md):
   for the map and site details panel (US-37, #72; `src/pipeline/siteStats.js`):
   `firstSurveyDate`, `lastSurveyDate` (ISO dates, `null` if never surveyed),
   `surveyedInLatestSeason` (surveyed in the latest survey year in the dataset),
-  `surveyDateCount`, `tunnelCount` (surveyed tunnels) and `occupiedTunnelCount`
-  (tunnels with any `Complete`, `Active` or `Reopened` survey). They are computed
+  `surveyDateCount`, `tunnelCount` (surveyed tunnels, all seasons),
+  `occupancyYear` (the site's latest surveyed season), and `occupiedTunnelCount`
+  and `availableTunnelCount` for that season, counted by the same rules as the
+  `occupancy-by-site` chart. They are computed
   from the public observations only, so the browser loads `sites.json` alone and
   never downloads `observations.json`. `observations.json` is still written for
   now; whether to stop publishing it is a team decision (see #72).

@@ -151,6 +151,12 @@ function MapView({
   const allPercents = sites.map(occupiedHolesPercent).filter((percent) => percent !== null)
   const trueToScale = zoom >= ZOOM_SWITCH_THRESHOLD
 
+  // Later markers are drawn on top, so draw the largest first: a small site
+  // next to a big one (Sites 1 and 2) stays visible and selectable.
+  const largestFirst = [...sites].sort(
+    (a, b) => (occupiedHolesPercent(b) ?? 0) - (occupiedHolesPercent(a) ?? 0),
+  )
+
   return (
     // The embed page is a scrollable dashboard, not a map-only viewport - this
     // is its bounded top section, not the whole page, so the dashboard content
@@ -182,7 +188,7 @@ function MapView({
           />
           <TileLayer url={TILE_URL} />
 
-          {sites.map((site) => (
+          {largestFirst.map((site) => (
             <SiteMarker
               key={site.siteId}
               site={site}

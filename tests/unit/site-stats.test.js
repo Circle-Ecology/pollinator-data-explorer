@@ -52,6 +52,58 @@ describe('addSiteStats - US-37', () => {
     expect(result.tunnelCount).toBe(4)
   })
 
+  it('counts occupancy in the latest surveyed season only', () => {
+    const [result] = addSiteStats(
+      [site('S1')],
+      [
+        survey('S1', 'T1', '2025-07-01', 'Complete'),
+        survey('S1', 'T2', '2025-07-01', 'Complete'),
+        survey('S1', 'T1', '2026-07-01', 'Empty'),
+        survey('S1', 'T2', '2026-07-01', 'Active'),
+      ]
+    )
+
+    expect(result).toMatchObject({
+      occupancyYear: '2026',
+      occupiedTunnelCount: 1,
+      availableTunnelCount: 2,
+    })
+  })
+
+  it('leaves never-occupied retired holes out of the available count', () => {
+    const [result] = addSiteStats(
+      [site('S1')],
+      [
+        survey('S1', 'T1', '2026-07-01', 'Complete'),
+        survey('S1', 'T1', '2026-08-01', 'Retired hole'), // was occupied: counts
+        survey('S1', 'T2', '2026-07-01', 'Empty'),
+        survey('S1', 'T3', '2026-07-01', 'Retired hole'),
+      ]
+    )
+
+    expect(result).toMatchObject({
+      tunnelCount: 3,
+      occupiedTunnelCount: 1,
+      availableTunnelCount: 2,
+    })
+  })
+
+  it("uses each site's own latest season, so a retired site keeps its figures", () => {
+    const results = addSiteStats(
+      [site('Current'), site('Retired')],
+      [
+        survey('Current', 'T1', '2026-07-01', 'Complete'),
+        survey('Retired', 'T2', '2023-07-01', 'Complete'),
+      ]
+    )
+
+    expect(results[1]).toMatchObject({
+      occupancyYear: '2023',
+      occupiedTunnelCount: 1,
+      availableTunnelCount: 1,
+    })
+  })
+
   it('flags only sites surveyed in the latest season in the dataset', () => {
     const results = addSiteStats(
       [site('Active'), site('Retired'), site('Never surveyed')],
@@ -81,7 +133,9 @@ describe('addSiteStats - US-37', () => {
       surveyedInLatestSeason: false,
       surveyDateCount: 0,
       tunnelCount: 0,
+      occupancyYear: null,
       occupiedTunnelCount: 0,
+      availableTunnelCount: 0,
     })
   })
 

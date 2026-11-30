@@ -82,7 +82,7 @@ function SiteMarker({ site, allPercents, trueToScale, isFocused = false, onSelec
       <br />
       {occupiedHolesPercent(site) === null
         ? 'Occupied holes not recorded'
-        : `${occupiedHolesPercent(site)}% of holes occupied (${site.occupiedTunnelCount} of ${site.tunnelCount})`}
+        : `${occupiedHolesPercent(site)}% of holes occupied in ${site.occupancyYear} (${site.occupiedTunnelCount} of ${site.availableTunnelCount})`}
     </Popup>
   )
 

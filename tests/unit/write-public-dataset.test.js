@@ -131,20 +131,27 @@ describe('US-37 sites.json', () => {
     const observations = JSON.parse(
       await readFile(join(outputDirectory, 'observations.json'), 'utf8')
     )
+    const dashboard = JSON.parse(
+      await readFile(join(outputDirectory, 'dashboard.json'), 'utf8')
+    )
     const latestYear = observations.map((s) => s.surveyDate.slice(0, 4)).sort().at(-1)
     expect(sites).toHaveLength(6)
     for (const site of sites) {
       const own = observations.filter((s) => s.siteId === site.siteId)
       const dates = [...new Set(own.map((s) => s.surveyDate))].sort()
+      const year = dates.at(-1).slice(0, 4)
+      // The map's occupancy matches the dashboard's by-site chart (US-37).
+      const chartRow = dashboard.charts['occupancy-by-site'][year]
+        .find((row) => row.siteId === site.siteId)
       expect(site).toMatchObject({
         firstSurveyDate: dates[0],
         lastSurveyDate: dates.at(-1),
         surveyedInLatestSeason: dates.at(-1).slice(0, 4) === latestYear,
         surveyDateCount: dates.length,
         tunnelCount: new Set(own.map((s) => s.tunnelId)).size,
-        occupiedTunnelCount: new Set(own
-          .filter((s) => ['Complete', 'Active', 'Reopened'].includes(s.observationStatus))
-          .map((s) => s.tunnelId)).size,
+        occupancyYear: year,
+        occupiedTunnelCount: chartRow.occupied,
+        availableTunnelCount: chartRow.available,
       })
     }
     for (const field of ['observerId', 'observerEmail', 'observerFirstName', 'observerLastName', 'notes']) {
