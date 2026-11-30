@@ -510,10 +510,9 @@ export const dashboardConfig = [
         id: 'nest-status-by-type',
         title: 'Nests by Observation Status',
         snippet:
-          'Each pair of bars counts all the bee and wasp nests by their final ' +
-          'observed status during the selected year. For example, a nest ' +
-          'observed on the final observation date of the season, October 1, ' +
-          '2026, would be either Active, Complete or Emerged.',
+          'Each pair of bars counts the bee and wasp nests that recorded each ' +
+          'status during the selected year. A nest can appear under more than ' +
+          'one status, for example Active, then Complete, then Emerged.',
         caveat:
           'Parasitism % in the data table is parasitized nests as a share ' +
           'of nests that were sealed at any point that year.',

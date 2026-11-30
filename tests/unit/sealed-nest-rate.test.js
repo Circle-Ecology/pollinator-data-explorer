@@ -37,7 +37,7 @@ describe('US-28 countSealedNests', () => {
 
   it('counts a nest once even if it was Not Sealed before it was sealed', () => {
     expect(countSealedNests([
-      obs('Active', '2025-06-01', { occupantType: 'Bee', wholeOrHole: 'Not Sealed' }),
+      obs('Active', '2025-06-01', { occupantType: 'Bee', wholeOrHole: 'Not Sealed', plugComposition: 'mud' }),
       sealedBee('2025-07-01'),
     ], 'Bee')).toBe(1)
   })

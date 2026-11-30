@@ -309,8 +309,8 @@ that module. Year-level occupancy is confirmed against Circle Ecology's deck. A 
 nest (see the nest rule below) with at least one `Sealed` record, counted per occupant type; the rate
 is sealed nests over the distinct cavities observed that year after the retired-hole exclusion, with
 plain rounding to the nearest whole percent (.5 rounds up). Circle Ecology confirmed this is how the
-deck calculates it. With the nest rule below, the 2025 sealed rates and installation-year chart match
-the deck on every cell we compared, and 2026 matches except NE Snag Bee (9 vs the deck's 8).
+deck calculates it. With the nest rule below, all 15 sealed rate charts match
+report_v04.
 
 An occupant is one run in a cavity: it ends at any non-occupied observation, and a new run starts
 on Reopened -> Active/Complete or when a recorded Plug Composition changes. Its type is the first
@@ -354,24 +354,28 @@ species column, only General ID, family and common name.
 
 `genus-profile` is keyed by General ID rather than by year (all years combined) and has one entry
 per bee or wasp General ID (not Other or Unknown), 18 in the current data. Each entry has `nests`
-(see the nest rule below; the occupant charts keep their own, broader occupant rule),
+(see the nest rule below; the occupant charts keep their own occupant rule),
 `years`, `sites`, `sealedNests`, `parasitized` (parasitism % is
-`parasitized / sealedNests`), `competition` (`cavities` that held the genus, how many `shared` a
-cavity-year with another distinct General ID on any observation, and `sharedWith` counts) and `panels`. Panels `direction`, `age`,
+`parasitized / sealedNests`), `competition` (`cavities`: cavity-years with the General ID on any observation; how many were
+`shared` with another distinct General ID; and `sharedWith` counts) and `panels`. Panels `direction`, `age`,
 `cwd`, `substrate` and `diameter` have `{ nests, availableTotal, rows: [{ level, nests, available }] }`,
 where `available / availableTotal` is the availability tick, counted over the years that General ID
 was recorded; levels with cavities but no nests are kept. Age is seasons since installation (the installation year is the 1st season). `plugDepth` has
 `{ nests, rows: [{ level, nests }] }`, leaves out 2023, has no availability, and counts each cavity
-once per year at the last depth on an occupied Bee or Wasp observation, under that observation's General ID. Checked against the deck's Hylaeus page: every count and every availability tick matches.
+once per year at the last depth on an occupied Bee or Wasp observation, under that observation's General ID.
 
-**Nest rule** (`NEST_RULES`, from Circle Ecology): a new nest starts when an Active or Complete
-observation with Whole or hole = Sealed comes right after an Empty or Reopened one, or when the plug
-changes to a different nesting material (`occupant present` and `empty` are not materials). A plug first
-recorded after observations without one is not a change. The occupant rule (`OCCUPANT_RULES`) is broader:
-any Active or Complete after Reopened, and any plug composition change, starts a new occupant. Nests drive
-the genus pages, the nest-status chart and the sealed nest rates; occupants drive the occupant charts and
-scorecards. The deck's genus pages are being re-run with these rules, so small differences from the old deck
-remain (we get Megachile (Eutricharaea) 916 vs 917, Isodontia 305 vs 300, Anthidium 21 vs 22, Osmia (mud) 5 vs 4).
+**Nest rule** (`splitNestRuns`, from Circle Ecology's R script `data_viz_v01.R`): a new nest starts when
+an Active or Complete observation with Whole or hole = Sealed comes right after an Empty or Reopened one
+(or is the first visit and records no nesting material), when the plug changes from the last nesting
+material recorded (`occupant present` and `empty` are not materials), or when a material is recorded for
+the first time, unless a nest opened by a sealed visit is running and the occupant type is unchanged. A
+nest takes the type and General ID of its first observation and holds every observation up to the next
+nest, Empty visits included; Retired hole observations are ignored. The occupant rule
+(`splitOccupantRuns`) is separate: a run ends at any non-occupied observation, and Reopened -> Active or
+Complete or a plug composition change starts a new one. Nests drive the genus pages, the nest-status chart
+and the sealed nest rates; occupants drive the occupant charts and scorecards. With this rule the
+nest-status chart, all 15 sealed nest rate charts and the genus pages' nest, sealed, parasitism and
+multi-genus figures that were checked match report_v04.
 
 Plug Depth is kept as the export's text (`1.1 inches`, `1 inch`, `1/2 inch`, `1/16 inch`, `flush`,
 `protruding`); it was previously parsed as a number, which dropped every value. The 11 garbled values in
@@ -385,11 +389,9 @@ for every diameter and site that had cavities that year. Matches the deck's 2026
 `nest-status-by-type` is the deck's "Number of Nests by Observation Status": per year, one row each for
 Bee and Wasp with `Active`, `Complete`, `Emerged`, `Parasitized`, `Chalkbrood`, `sealed` and
 `parasitizedRate` (parasitized / sealed, a percentage to one decimal). Nests use the nest rule above,
-and a nest counts under every condition it has a record for, so the bars overlap (2025 Bee bars add up
-to far more than its nests). Active is an Active observation that has a Plug Depth. Against the deck,
-with the nest rule: Complete, Emerged, Parasitized and Chalkbrood match in 2023 and 2026 and 2025 Bee
-Complete (585) and 2026 Bee parasitized rate (6.5) now match; 2026 Active is 187 Bee and 106 Wasp vs the
-deck's 183 and 94, and 2025 Wasp Complete is 243 vs 244.
+and a nest counts under every status it ever recorded, so the bars overlap (2025 Bee bars add up
+to far more than its nests). Active is any Active observation. Every value on report_v04's three charts
+matches.
 
 `plug-depth-by-year` is the deck's "Number of Nests by Plug Depth": per year, one row `{ total, unrecognized,
 rows: [{ level, nests }] }`. The unit is the cavity: each cavity with a Bee, Wasp or Unknown occupant counts

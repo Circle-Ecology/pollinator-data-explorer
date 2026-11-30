@@ -7,10 +7,10 @@
 //  - Occupied = Active, Complete or Reopened.
 //  - Excluded = never occupied and at least one "Retired hole" observation.
 // CONFIRMED by Circle Ecology (data guidance, Nov 2026), see docs/public-dataset.md:
-//  - A sealed nest is a nest (NEST_RULES) with at least one "Sealed" record, counted per occupant type;
+//  - A sealed nest is a nest (splitNestRuns) with at least one "Sealed" record, counted per occupant type;
 //    the rate is nests over the distinct cavities observed that year after the retired-hold exclusion,
 //    plainly rounded.
-//  - An occupant (OCCUPANT_RULES) is one run in a cavity. A run ends at any non-occupied observation and
+//  - An occupant (splitOccupantRuns) is one run in a cavity. A run ends at any non-occupied observation and
 //    a new one starts on Reopened -> Active or Complete, or when a recorded Plug Composition changes. Its
 //    type is the first one recorded; runs with no recorded type are not counted.
 //  - The genus label is the run's General ID, except that Spider/Ant(s)/Pill Bug/Other occupants are all
@@ -32,28 +32,12 @@ export const RUN_RESEAL_STATUSES = ['Active', 'Complete']
 // Plug Composition values that are not a nesting material: they are never a plug "change".
 export const NON_MATERIAL_PLUGS = ['occupant present', 'empty']
 
-// How an occupant run is split. `startsAfterReopened(observation)` says whether this observation,
-// coming straight after a Reopened one, starts a new run; `ignoredPlugs` are Plug Composition values
-// that neither count as the run's plug nor as a change of it.
-//  - OCCUPANT_RULES (occupant charts, scorecards): Reopened -> Active/Complete starts a new occupant.
-//  - NEST_RULES (genus pages, nest conditions, sealed nest rate), per Circle Ecology's guidance
-//    (Nov 2026): a new nest starts when an Active or Complete observation with Whole or hole = Sealed
-//    comes right after an Empty or Reopened one, or when the plug changes to a different nesting
-//    material (not 'occupant present' or 'empty'). Empty already closes a run, so the only extra rule
-//    here is that a Reopened -> Active/Complete observation must be Sealed to start a new nest.
-export const OCCUPANT_RULES = {
-  startsAfterReopened: o => RUN_RESEAL_STATUSES.includes(o.observationStatus),
-  ignoredPlugs: [],
-}
-export const NEST_RULES = {
-  startsAfterReopened: o => RUN_RESEAL_STATUSES.includes(o.observationStatus) && o.wholeOrHole === SEALED_VALUE,
-  ignoredPlugs: NON_MATERIAL_PLUGS,
-}
-
 // Plain rounding to the nearest whole percent, in integer arithmetic so that e.g. 4.5% is never
 // lost to a floating-point error (the deck rounds .5 up).
 const roundedPercent = (numerator, denominator) => Math.floor((200 * numerator + denominator) / (2 * denominator))
 const isOccupiedStatus = status => OCCUPIED_STATUSES.includes(status)
+// Occupant types as the nest rules compare them: everything but Bee, Wasp and Unknown is Other.
+const nestType = type => (['Bee', 'Wasp', 'Unknown'].includes(type) ? type : 'Other')
 const byDate = (a, b) => (a.surveyDate < b.surveyDate ? -1 : a.surveyDate > b.surveyDate ? 1 : 0)
 
 export function isExcludedCavity(observations) {
@@ -69,11 +53,10 @@ export function classifyCavityOccupancy(observations) {
 
 // The occupant runs in one cavity's observations, each { occupantType, generalId,
 // observations } (type and General ID are null when none was ever recorded in the
-// run; both are the first recorded).
-//
-// `rules` is OCCUPANT_RULES or NEST_RULES (see there): occupant counts use the first, the genus
-// profile pages and nest conditions count "nests" and use the second.
-function splitOccupantRuns(observations, rules = OCCUPANT_RULES) {
+// run; both are the first recorded). A run ends at any non-occupied observation; a new
+// one also starts on Reopened -> Active or Complete, or when the recorded Plug
+// Composition changes. Nests are split differently: see splitNestRuns.
+function splitOccupantRuns(observations) {
   const runs = []
   let previousStatus = null
   let plug = null
@@ -86,9 +69,9 @@ function splitOccupantRuns(observations, rules = OCCUPANT_RULES) {
       plug = null
       continue
     }
-    const material = o.plugComposition != null && !rules.ignoredPlugs.includes(o.plugComposition) ? o.plugComposition : null
+    const material = o.plugComposition ?? null
     const plugChanged = material !== null && plug !== null && material !== plug
-    const resealed = previousStatus === 'Reopened' && rules.startsAfterReopened(o)
+    const resealed = previousStatus === 'Reopened' && RUN_RESEAL_STATUSES.includes(status)
     if (!open || resealed || plugChanged) {
       runs.push({ occupantType: null, generalId: null, observations: [] })
       plug = null
@@ -104,28 +87,67 @@ function splitOccupantRuns(observations, rules = OCCUPANT_RULES) {
   return runs
 }
 
+// The nests in one cavity's observations for one year, following Circle Ecology's
+// R script (data_viz_v01.R, build_occupancy_runs). Each is { occupantType, generalId,
+// observations }; the type and General ID are those of its first observation, and it
+// holds every observation up to the next nest, Empty visits included. Retired hole
+// observations are ignored. A new nest starts when:
+//  - an Active or Complete observation with Whole or hole = Sealed comes right after
+//    an Empty or Reopened one;
+//  - the first visit is already such an observation and records no nesting material;
+//  - the plug changes from the last nesting material recorded ('occupant present' and
+//    'empty' are not materials); or
+//  - a material is recorded for the first time, unless a nest opened by one of the
+//    first two rules is running and the occupant type is unchanged.
+// Observations before the first nest starts belong to none.
+export function splitNestRuns(observations) {
+  const nests = []
+  let previous = null
+  let lastMaterial = null
+  let openedByStatus = false
+  const rows = [...observations].filter(o => o.observationStatus !== RETIRED_STATUS).sort(byDate)
+  for (const o of rows) {
+    const material = o.plugComposition != null && !NON_MATERIAL_PLUGS.includes(o.plugComposition)
+      ? o.plugComposition : null
+    const sealedNow = RUN_RESEAL_STATUSES.includes(o.observationStatus) && o.wholeOrHole === SEALED_VALUE
+    const statusStart = sealedNow && ['Empty', 'Reopened'].includes(previous?.observationStatus)
+    const firstVisitStart = sealedNow && previous === null && material === null
+    const sameType = o.occupantType != null && previous?.occupantType != null &&
+      nestType(o.occupantType) === nestType(previous.occupantType)
+    const materialStart = material !== null &&
+      (lastMaterial === null ? !(openedByStatus && sameType) : material !== lastMaterial)
+    if (statusStart || firstVisitStart || materialStart) {
+      nests.push({ occupantType: o.occupantType ?? null, generalId: o.generalId ?? null, observations: [] })
+    }
+    nests.at(-1)?.observations.push(o)
+    openedByStatus ||= statusStart || firstVisitStart
+    if (material !== null) lastMaterial = material
+    previous = o
+  }
+  return nests
+}
+
 // The same runs as { occupantType, generalId } only.
-export function listOccupantRuns(observations, rules = OCCUPANT_RULES) {
-  return splitOccupantRuns(observations, rules).map(({ occupantType, generalId }) => ({ occupantType, generalId }))
+export function listOccupantRuns(observations) {
+  return splitOccupantRuns(observations).map(({ occupantType, generalId }) => ({ occupantType, generalId }))
 }
 
 export function countOccupantRuns(observations) {
   return listOccupantRuns(observations).length
 }
 
-// Sealed nests of one occupant type in a cavity's observations: each occupant run of
-// that type that has at least one "Sealed" record counts once. A nest sealed again
-// after being reopened, or after its Plug Composition changed, is a new run.
-export function countSealedNests(observations, occupantType, rules = NEST_RULES) {
-  return splitOccupantRuns(observations, rules)
-    .filter(run => run.occupantType === occupantType && run.observations.some(o => o.wholeOrHole === SEALED_VALUE))
+// Sealed nests of one occupant type in a cavity's observations: each nest of that
+// type that has at least one "Sealed" record counts once.
+export function countSealedNests(observations, occupantType) {
+  return splitNestRuns(observations)
+    .filter(nest => nest.occupantType === occupantType && nest.observations.some(o => o.wholeOrHole === SEALED_VALUE))
     .length
 }
 
 // cavities: [{ group, observations }] (group = the factor value, e.g. 'Log').
 // Returns { [group]: { available, Bee: { sealed, rate }, Wasp: { sealed, rate } } },
 // where `available` is the non-excluded cavities observed that year.
-export function computeSealedNestRate(cavities, year, rules = NEST_RULES) {
+export function computeSealedNestRate(cavities, year) {
   const prefix = `${year}-`
   const result = {}
   for (const { group, observations } of cavities) {
@@ -136,7 +158,7 @@ export function computeSealedNestRate(cavities, year, rules = NEST_RULES) {
       ...Object.fromEntries(NEST_OCCUPANT_TYPES.map(type => [type, { sealed: 0, rate: 0 }])),
     })
     entry.available += 1
-    for (const type of NEST_OCCUPANT_TYPES) entry[type].sealed += countSealedNests(inYear, type, rules)
+    for (const type of NEST_OCCUPANT_TYPES) entry[type].sealed += countSealedNests(inYear, type)
   }
   for (const entry of Object.values(result)) {
     for (const type of NEST_OCCUPANT_TYPES) {
@@ -146,24 +168,21 @@ export function computeSealedNestRate(cavities, year, rules = NEST_RULES) {
   return result
 }
 
-// Nest conditions (deck: "Number of Nests by Observation Status"). Nests use the genus-profile
-// rule (NEST_RULES). A nest is counted under every condition it has a record for, so
-// the bars overlap and can add up to more than the nests: Active = an Active observation that
-// has a Plug Depth; Complete = a Complete observation; Emerged, Parasitized and Chalkbrood =
-// an Emergence, Parasitism or Chalkbrood Characteristics "Whole or hole" record. `sealed` is
-// nests with a Sealed record and `parasitizedRate` is parasitized / sealed as a percentage to
-// one decimal (null when nothing is sealed). Against the deck this matches Complete, Emerged,
-// Parasitized and Chalkbrood in 2023 and 2026 and Parasitized and Chalkbrood in 2025; Active
-// matches 2023 and 2025 (Wasp 87 vs 88) but is 8 (Bee) and 10 (Wasp) high in 2026, and Complete in
-// 2025 is 1 to 2 off.
+// Nest conditions (deck: "Number of Nests by Observation Status"). A nest (splitNestRuns)
+// is counted under every status it ever recorded, so the bars overlap and can add up to
+// more than the nests: Active and Complete from Observation Status; Emerged, Parasitized
+// and Chalkbrood from an Emergence, Parasitism or Chalkbrood Characteristics "Whole or
+// hole" record. `sealed` is nests with a Sealed record and `parasitizedRate` is
+// parasitized / sealed as a percentage to one decimal (null when nothing is sealed).
+// Matches every value on report_v04's three charts.
 export const NEST_STATUS_TYPES = ['Bee', 'Wasp']
 export function countNestStatuses(cavityObservations, occupantType) {
   const counts = { Active: 0, Complete: 0, Emerged: 0, Parasitized: 0, Chalkbrood: 0, sealed: 0 }
   for (const observations of cavityObservations) {
-    for (const run of splitOccupantRuns(observations, NEST_RULES)) {
+    for (const run of splitNestRuns(observations)) {
       if (run.occupantType !== occupantType) continue
       const records = run.observations
-      if (records.some(o => o.observationStatus === 'Active' && o.plugDepth != null)) counts.Active += 1
+      if (records.some(o => o.observationStatus === 'Active')) counts.Active += 1
       if (records.some(o => o.observationStatus === 'Complete')) counts.Complete += 1
       if (records.some(o => o.wholeOrHole === 'Emergence')) counts.Emerged += 1
       if (records.some(o => o.wholeOrHole === 'Parasitism')) counts.Parasitized += 1
@@ -330,11 +349,10 @@ function endOfSeasonPlug(observations) {
 
 // cavityYears: [{ year, siteId, tunnel, observations }] (every cavity observed in a year).
 function buildGenusProfiles(cavityYears) {
-  const splitNests = observations => splitOccupantRuns(observations, NEST_RULES)
   const available = cavityYears.filter(c => !isExcludedCavity(c.observations))
   const nestsByGenus = new Map()
   for (const cavity of cavityYears) {
-    for (const run of splitNests(cavity.observations)) {
+    for (const run of splitNestRuns(cavity.observations)) {
       const label = genusLabel(run)
       if (label === null || label === 'Unknown' || label.startsWith('Other')) continue
       if (!nestsByGenus.has(label)) nestsByGenus.set(label, [])
@@ -345,7 +363,9 @@ function buildGenusProfiles(cavityYears) {
   const profiles = {}
   for (const generalId of [...nestsByGenus.keys()].sort(compareGroups)) {
     const nests = nestsByGenus.get(generalId)
-    const cavities = [...new Set(nests.map(n => n.cavity))]
+    // Multi-genus cavity use: a cavity-year counts for this General ID when any of its
+    // observations recorded it, whether or not a nest took that label.
+    const cavities = cavityYears.filter(c => distinctGeneralIds(c.observations).has(generalId))
     const sharedWith = new Map()
     let shared = 0
     for (const cavity of cavities) {
@@ -355,7 +375,7 @@ function buildGenusProfiles(cavityYears) {
     }
 
     // Availability covers only the years this General ID was recorded, as in report_v04.
-    const years = new Set(cavities.map(c => c.year))
+    const years = new Set(nests.map(n => n.cavity.year))
     const panels = {}
     for (const [name, { level, order }] of Object.entries(PROFILE_PANELS)) {
       const availableBy = new Map()
