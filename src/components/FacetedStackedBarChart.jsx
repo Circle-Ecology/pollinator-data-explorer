@@ -1,7 +1,7 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { brandColors, brandFonts } from '../content/brandColors'
 import { getFacets, getSharedAxis } from '../utils/facetedChartRows'
-import { tooltipOrderTopFirst } from '../utils/stackedBarOptions'
+import { getChartMinWidth, tooltipOrderTopFirst } from '../utils/stackedBarOptions'
 
 // US-33: one small stacked bar chart per facet (e.g. per cavity diameter),
 // side by side with a single shared y-axis so heights compare across panels.
@@ -17,14 +17,20 @@ const Y_AXIS_WIDTH = 40
 function FacetedStackedBarChart({ chart, rows }) {
   const facets = getFacets(rows)
   const { domain, ticks } = getSharedAxis(rows)
+  // With many sites, each panel keeps readable bars and the panels scroll
+  // sideways inside this box rather than squeezing (as in StackedBarChart).
+  const sitesPerPanel = Math.max(0, ...facets.map((facet) => rows.filter((row) => row.facet === facet).length))
+  const panelMinWidth = getChartMinWidth(sitesPerPanel)
+  const minWidth = panelMinWidth && facets.length * panelMinWidth
 
   return (
     <div
       className="faceted-chart"
       role="img"
       aria-label={`${chart.title}. The data table below lists every value.`}
+      tabIndex={minWidth ? 0 : undefined}
     >
-      <div className="faceted-chart-panels">
+      <div className="faceted-chart-panels" style={{ minWidth }}>
         {facets.map((facet, index) => {
           const data = rows
             .filter((row) => row.facet === facet)
