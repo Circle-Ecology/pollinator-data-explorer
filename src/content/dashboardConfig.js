@@ -629,8 +629,8 @@ export const dashboardConfig = [
     id: 'encyclopedia',
     label: 'General ID Encyclopedia',
     note:
-      'One page per bee and wasp General ID, summarizing what the Longmont ' +
-      'data says about where and how the females nest. Every year of data is ' +
+      'One page per bee and wasp General ID, summarizing what the data says ' +
+      'about where and how the females nest. Every year of data is ' +
       'combined, since most General IDs have too few nests in any single year ' +
       'to show separately.',
     hideChartList: true,
