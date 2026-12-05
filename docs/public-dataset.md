@@ -167,12 +167,11 @@ The dataset is deployed with the React app on Netlify; there is no separate serv
   variables) and writes the files to `public/data`, which Vite copies into `dist/data`.
   If the fetch or validation fails, the build fails and Netlify keeps serving the last
   successful deploy, never a partial one.
-- **Refresh:** `.github/workflows/scheduled-deploy.yml` calls the Netlify build hook
-  (repository secret `NETLIFY_BUILD_HOOK_URL`) once a day, and anyone can run it by hand
-  from the Actions tab. The hook triggers the build, and the build runs the publish,
-  so the hook is called *before* publishing, not after (calling it after a publish
-  would start another build in a loop). If the hook call fails, only that
-  workflow run fails; the live site is unchanged.
+- **Refresh:** manual only. After editing the sheet, start a new deploy in Netlify
+  (**Deploys > Trigger deploy > Deploy site**). Each build fetches the sheet again,
+  so clearing the build cache is not needed. Pushes to the production branch also
+  deploy, and so pick up the current sheet. Nothing deploys on a schedule, to avoid
+  using up the Netlify allowance on unchanged data.
 - **Public paths** (HTTPS):
   - `PUBLIC_APP_URL/data/sites.json`
   - `PUBLIC_APP_URL/data/observations.json`
