@@ -182,6 +182,9 @@ The dataset is deployed with the React app on Netlify; there is no separate serv
   changes, update the header in `netlify.toml` too; `tests/integration/netlify-build.test.js`
   checks they match.
 
+- **Support request:** when `PUBLIC_SUPPORT_URL` (a payment page) is set in
+  Netlify, the download first asks for an optional contribution, with a free
+  download beside it. Redeploy after changing it.
 - **CSV download:** the bottom of the embed page links to the sheet's published
   CSV export (`SHEET_CSV_EXPORT_URL`, built into the site by `vite.config.js`).
   Visitors get the sheet as it is, without the pipeline's validation or field

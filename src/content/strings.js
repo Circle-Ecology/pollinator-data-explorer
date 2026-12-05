@@ -10,6 +10,10 @@ export const strings = {
   retryLabel: 'Try again',
   downloadIntro: 'Want the complete data?',
   downloadLinkLabel: 'Download the CSV file',
+  supportMessage:
+    "Collecting and sharing this data takes time and care. If it's useful to you, please consider chipping in to support Circle Ecology's work. The download is free either way.",
+  supportLinkLabel: 'Support our work',
+  supportSkipLabel: 'Download for free',
   mapLoadingLabel: 'Loading monitoring sites…',
   mapEmptyTitle: 'No sites published yet',
   mapEmptyMessage:
