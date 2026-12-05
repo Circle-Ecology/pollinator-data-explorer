@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { countOccupantRuns, listOccupantRuns, NEST_RULES, RUN_RESEAL_STATUSES, countNestStatuses, countPlugDepths } from '../../src/pipeline/generateDashboardDataset.js'
+import { countOccupantRuns, listOccupantRuns, splitNestRuns, RUN_RESEAL_STATUSES, countNestStatuses, countPlugDepths } from '../../src/pipeline/generateDashboardDataset.js'
 import { obs } from '../fixtures/cavityObservations.js'
 
 describe('US-28 countOccupantRuns', () => {
@@ -91,35 +91,62 @@ describe('US-28 listOccupantRuns', () => {
   })
 })
 
-describe('US-28 reseal rule for genus profile nests', () => {
-  const reopenedThen = status => [
-    obs('Complete', '2025-06-01', { plugComposition: 'mud' }),
-    obs('Reopened', '2025-07-01', { plugComposition: 'mud' }),
-    obs(status, '2025-08-01', { plugComposition: 'mud' }),
-  ]
-
+describe('US-28 reseal rule for occupants', () => {
   it('occupant runs start a new run after Reopened -> Active', () => {
     expect(RUN_RESEAL_STATUSES).toEqual(['Active', 'Complete'])
-    expect(countOccupantRuns(reopenedThen('Active'))).toBe(2)
+    expect(countOccupantRuns([
+      obs('Complete', '2025-06-01', { plugComposition: 'mud' }),
+      obs('Reopened', '2025-07-01', { plugComposition: 'mud' }),
+      obs('Active', '2025-08-01', { plugComposition: 'mud' }),
+    ])).toBe(2)
+  })
+})
+
+// The nest rules of Circle Ecology's R script (data_viz_v01.R).
+describe('splitNestRuns', () => {
+  const visit = (month, status, extra = {}) =>
+    obs(status, `2025-0${month}-01`, { occupantType: 'Bee', ...extra })
+  const sealed = { wholeOrHole: 'Sealed' }
+  const count = (...rows) => splitNestRuns(rows).length
+
+  it('starts a nest on a sealed Active or Complete right after Empty or Reopened', () => {
+    for (const before of ['Empty', 'Reopened']) {
+      expect(count(visit(5, before), visit(6, 'Active', sealed))).toBe(1)
+      expect(count(visit(5, before), visit(6, 'Complete', sealed))).toBe(1)
+      expect(count(visit(5, before), visit(6, 'Active'))).toBe(0)
+    }
   })
 
-  it('profile nests treat Reopened -> Active (not sealed) as the same nest, but a sealed Active or Complete as a new one', () => {
-    const sealed = status => reopenedThen(status).map((o, i) => (i === 2 ? { ...o, wholeOrHole: 'Sealed' } : o))
-    expect(listOccupantRuns(reopenedThen('Active'), NEST_RULES)).toHaveLength(1)
-    expect(listOccupantRuns(reopenedThen('Complete'), NEST_RULES)).toHaveLength(1)
-    expect(listOccupantRuns(sealed('Active'), NEST_RULES)).toHaveLength(2)
-    expect(listOccupantRuns(sealed('Complete'), NEST_RULES)).toHaveLength(2)
+  it('starts a nest on a sealed first visit with no material, but not an unsealed one', () => {
+    expect(count(visit(5, 'Complete', sealed))).toBe(1)
+    expect(count(visit(5, 'Complete'))).toBe(0)
   })
 
-  it('a nest only starts a new nest on a plug change to another nesting material', () => {
-    const plugs = values => values.map((plugComposition, i) =>
-      obs('Active', `2025-0${i + 6}-01`, { plugComposition }))
-    // 'occupant present' and 'empty' are not nesting materials: no new nest, though a new occupant run.
-    expect(listOccupantRuns(plugs(['mud', 'occupant present', 'mud']), NEST_RULES)).toHaveLength(1)
-    expect(listOccupantRuns(plugs(['mud', 'occupant present', 'mud']))).toHaveLength(3)
-    expect(listOccupantRuns(plugs(['mud', 'grass']), NEST_RULES)).toHaveLength(2)
-    // A plug first recorded after an observation without one is not a change.
-    expect(listOccupantRuns(plugs([null, 'mud']), NEST_RULES)).toHaveLength(1)
+  it('starts a nest on a change of nesting material, remembered across Empty visits', () => {
+    const plug = (month, plugComposition, status = 'Active') => visit(month, status, { plugComposition })
+    expect(count(plug(5, 'mud'), plug(6, 'grass'))).toBe(2)
+    expect(count(plug(5, 'mud'), plug(6, 'occupant present'), plug(7, 'mud'))).toBe(1)
+    expect(count(plug(5, 'mud'), plug(6, 'empty', 'Empty'), plug(7, 'mud'))).toBe(1)
+  })
+
+  it('treats a first recorded material as the same nest only for an unchanged occupant type', () => {
+    const opened = visit(5, 'Active', sealed)
+    expect(count(opened, visit(6, 'Active', { plugComposition: 'mud' }))).toBe(1)
+    expect(count(opened, visit(6, 'Active', { plugComposition: 'mud', occupantType: 'Wasp' }))).toBe(2)
+  })
+
+  it("takes the first observation's type and General ID, and keeps later Empty visits", () => {
+    const [nest] = splitNestRuns([
+      visit(5, 'Active', { plugComposition: 'mud' }),
+      visit(6, 'Complete', { generalId: 'Hylaeus', ...sealed }),
+      visit(7, 'Empty', { occupantType: null }),
+    ])
+    expect(nest).toMatchObject({ occupantType: 'Bee', generalId: null })
+    expect(nest.observations).toHaveLength(3)
+  })
+
+  it('ignores Retired hole observations', () => {
+    expect(count(visit(5, 'Empty'), visit(6, 'Retired hole'), visit(7, 'Active', sealed))).toBe(1)
   })
 })
 

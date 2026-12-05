@@ -10,3 +10,6 @@ User-facing copy for fallback states. Keep `src/content/strings.js` in sync with
 | `errorTitle` | Pollinator data is temporarily unavailable |
 | `errorMessage` | We couldn't reach the data right now. Please try again in a few minutes. |
 | `retryLabel` | Try again |
+| `supportMessage` | Collecting and sharing this data takes time and care. If it's useful to you, please consider chipping in to support Circle Ecology's work. The download is free either way. |
+| `supportLinkLabel` | Support our work |
+| `supportSkipLabel` | Download for free |

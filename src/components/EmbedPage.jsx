@@ -1,10 +1,11 @@
 
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './EmbedPage.css'
 import DashboardPanel from './DashboardPanel'
 import DataDownloadLink from './DataDownloadLink'
 import MapView from './MapView'
 import ObservationExplorer from './ObservationExplorer'
+import { reportEmbedHeight } from '../utils/reportEmbedHeight'
 
 // The embed is a scrollable dashboard page, not a map-only viewport: the map is
 // a bounded section at the top (see MapView), and the data-visualization
@@ -23,6 +24,9 @@ function EmbedPage() {
   const selectedMarkerRef = useRef(null)
   const selectedSiteRef = useRef(null)
   const mapContainerRef = useRef(null)
+
+  // Lets the host page size its iframe to the content (no inner scrollbar).
+  useEffect(() => reportEmbedHeight(document.getElementById('root')), [])
 
   const handleSelectSite = (site, markerElement) => {
     selectedMarkerRef.current = markerElement

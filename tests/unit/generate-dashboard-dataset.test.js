@@ -126,7 +126,7 @@ describe('US-28 generateDashboardDataset', () => {
             { occupantType: 'Wasp', Active: 0, Complete: 0, Emerged: 0, Parasitized: 0, Chalkbrood: 0, sealed: 0, parasitizedRate: null },
           ],
           2025: [
-            { occupantType: 'Bee', Active: 0, Complete: 1, Emerged: 0, Parasitized: 0, Chalkbrood: 0, sealed: 1, parasitizedRate: 0 },
+            { occupantType: 'Bee', Active: 1, Complete: 0, Emerged: 0, Parasitized: 0, Chalkbrood: 0, sealed: 1, parasitizedRate: 0 },
             { occupantType: 'Wasp', Active: 0, Complete: 0, Emerged: 0, Parasitized: 0, Chalkbrood: 0, sealed: 0, parasitizedRate: null },
           ],
         },

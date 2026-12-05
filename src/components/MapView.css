@@ -13,6 +13,12 @@
   height: clamp(360px, 60vh, 640px);
 }
 
+/* In an iframe sized to its content, a viewport-height map would grow with the
+   frame, so size it from the frame's width instead. */
+:root.is-framed .site-map {
+  height: clamp(360px, 90vw, 560px);
+}
+
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme='light'])) .site-map {
     --map-surface: #222f47; /* Dark Blue */
